@@ -1,0 +1,4 @@
+interface:
+  display_name: "Code to Video"
+  short_description: "Render and verify a film from editable code"
+  default_prompt: "Use $code-to-video to create a reproducible video from code."
