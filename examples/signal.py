@@ -1,4 +1,4 @@
-"""Draw one frame or encode Signal Line, a silent four-second animation."""
+"""Standalone example: draw one frame or encode a silent four-second animation."""
 
 import argparse
 import math

@@ -5,7 +5,7 @@ description: Make or revise a video by writing editable animation code, previewi
 
 # Code to video
 
-Start with what the viewer should notice, not the choice of library. If the brief is “a lighthouse in fog,” the event might be *a second light answers across the water*. That determines which shots, motion, and sounds earn screen time.
+Build the video described in the current brief. Identify what the viewer should see, learn, or feel by the end, then choose the visuals and motion that deliver it. A single changing diagram, a seamless loop, and a multi-shot story need different timelines.
 
 ## Set the delivery target
 
@@ -15,29 +15,29 @@ Use the existing project stack unless it prevents the shot. For a new project, c
 
 | The shot depends on… | Good starting point | Preview mechanism |
 | --- | --- | --- |
-| Silhouettes, parallax, plots, or custom pixels | Python + Pillow; NumPy for pixel fields or synthesis | Call the same frame function used in export. [Runnable starter](assets/signal.py). |
+| Diagrams, custom pixels, or procedural 2D motion | Python + Pillow; NumPy for pixel fields or synthesis | Call the same frame function used in export. |
 | Text layout, charts, or editable graphic layers | React/Remotion in a React project; seekable HTML/Canvas or HyperFrames in a web project | Seek to an exact frame/time; wait for fonts, images, and layout before capture. |
 | A camera moving *through* geometry, shadows, or reflections | Script Blender with `bpy` | Lock the camera and lighting with low-resolution stills; time a few representative frames before choosing final quality. |
 
 ## Author on one clock
 
 - Put cuts and cues on one timeline. For constant frame rate, render exactly `N` frames numbered `0 … N−1`; frame `i` represents `i / fps` seconds. Convert each **absolute** beat or timestamp to a frame rather than adding rounded intervals. Round once and share the cut list with audio.
-- Give each shot one job. Write down its opening state, what changes, and its exit cue. A new shot should reveal something a longer hold cannot. Leave text up long enough to read it at the intended screen size.
+- Plan around the content: stage an explanation in the order the viewer needs the information; align a narrated sequence to the spoken cues; for a loop, design the last-to-first transition rather than adding an end card. Keep labels readable at the intended size and speed.
 - Make the image at a given frame reproducible. Seed generated scenery independently of drawing order; keep wall clocks and unseeded randomness out of animation. Bake stateful simulations or replay them from a known state before extracting stills. Cache static layers, not a feature-length list of raw frames.
-- If sound is part of the brief, place a specific audible event against a visible cue. At 128 BPM, four bars of 4/4 take 7.5 s, exactly 180 frames at 24 fps. This gave AFTERTONE four musically aligned shots in 30 s; it is an example, not a default template. Silent deliverables need no placeholder audio track.
+- If a cue must land on a word or beat, use its timestamp to place the matching visual: `cue_frame = round(cue_seconds * fps)`. Let the brief determine whether to use narration, music, effects, or no sound. Silent deliverables need no placeholder audio track.
 
 ## Inspect before spending the render budget
 
-Use the actual render code to sample a representative frame of each shot, frames on **both** sides of the most important cut, and the final readable frame. Inspect at delivery aspect ratio: look for clipped glyphs, buried subjects, and unreadable text. A contact sheet cannot reveal stutter or sync: render a short motion preview across a cut and play it with sound when available. If runtime is a concern, use measured seconds per frame × remaining frames before committing to an expensive render.
+Use the actual render code to sample the most informative moments: both sides of a cut, the densest chart frame, the loop seam, or the end of a camera move. Inspect at delivery aspect ratio for clipped glyphs and obscured subjects. A contact sheet cannot reveal stutter or sync: play a short preview across the hardest transition, with sound if applicable. For expensive renders, estimate runtime from measured seconds per frame × remaining frames.
 
 ## Export and hand off
 
 For a shareable MP4, H.264 with `yuv420p`, even pixel dimensions, AAC when audio is requested, and fast-start metadata is a practical baseline. Stream cheap procedural frames into the encoder; save numbered images for an expensive render that may need to resume. Keep generated frames and scratch audio apart from sources. Don't overwrite a previous master by default.
 
-Check the **export**, not just the timeline. With FFmpeg and ffprobe on `PATH`, run the [delivery checker](scripts/check_export.py) using the actual target values; for example:
+Check the **export**, not just the timeline. For a constant-frame-rate MP4, run the [delivery checker](scripts/check_export.py) with FFmpeg and ffprobe on `PATH`. Supply the target values from the brief (`AUDIO` is `present` or `none`):
 
 ```sh
-python /path/to/code-to-video/scripts/check_export.py film.mp4 --size 1280x720 --fps 24 --frames 720 --audio present
+python /path/to/code-to-video/scripts/check_export.py "$OUTPUT" --size "${WIDTH}x${HEIGHT}" --fps "$FPS" --frames "$FRAME_COUNT" --audio "$AUDIO"
 ```
 
-The checker counts decoded video frames, checks timing and stream presence, and decodes the file through the end. It cannot judge framing, audio quality, or whether the cut lands. Inspect the exported cut and listen for clipped peaks or an abrupt tail. Deliver the movie, editable source, and a rebuild command with tool/font prerequisites. If the renderer is unavailable or playback was not checked, say what was and was not verified.
+The checker counts decoded video frames, checks timing and stream presence, and decodes the file through the end. For other deliverables, check the properties that matter: alpha for a transparent overlay, the seam for a loop, or playback in the target application. A decode cannot judge composition or sound quality. Deliver the requested file(s), editable source, and a rebuild command with tool/font prerequisites. If the renderer is unavailable or playback was not checked, say what was and was not verified.
